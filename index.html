@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Celebraciones</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #fdf6f0;
+    --card-bg: #fff;
+    --heart: #d45f6e;
+    --cake: #e07b44;
+    --child: #6ba5d4;
+    --text: #3a2e2a;
+    --muted: #9a8a84;
+    --shadow: 0 4px 24px rgba(58,46,42,0.08);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Lato', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 36px; }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    padding: 14px 24px;
+    background: #fff;
+    border-radius: 50px;
+    box-shadow: var(--shadow);
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .months-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+  }
+
+  .month-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .month-header {
+    padding: 15px 22px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .month-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .month-count {
+    margin-left: auto;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .hdr-ene { background: linear-gradient(135deg,#fce4ec,#f8bbd0); }
+  .hdr-feb { background: linear-gradient(135deg,#fce4ec,#f48fb1); }
+  .hdr-mar { background: linear-gradient(135deg,#e8f5e9,#a5d6a7); }
+  .hdr-abr { background: linear-gradient(135deg,#fff9c4,#fff176); }
+  .hdr-may { background: linear-gradient(135deg,#e0f7fa,#80deea); }
+  .hdr-jun { background: linear-gradient(135deg,#e3f2fd,#90caf9); }
+  .hdr-jul { background: linear-gradient(135deg,#fff3e0,#ffcc80); }
+  .hdr-ago { background: linear-gradient(135deg,#fbe9e7,#ffab91); }
+  .hdr-sep { background: linear-gradient(135deg,#f3e5f5,#ce93d8); }
+  .hdr-oct { background: linear-gradient(135deg,#fff8e1,#ffe082); }
+  .hdr-nov { background: linear-gradient(135deg,#e8eaf6,#9fa8da); }
+  .hdr-dic { background: linear-gradient(135deg,#e0f2f1,#80cbc4); }
+
+  .events-list { padding: 4px 0; }
+
+  .event-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 22px;
+    gap: 12px;
+    border-bottom: 1px solid #f5ede8;
+  }
+  .event-row:last-child { border-bottom: none; }
+
+  .event-day {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    min-width: 32px;
+    text-align: center;
+  }
+  .day-birthday    { color: var(--cake); }
+  .day-anniversary { color: var(--heart); }
+  .day-child       { color: var(--child); }
+
+  .event-icon { font-size: 1.3rem; width: 30px; text-align: center; flex-shrink: 0; }
+
+  .event-info { flex: 1; }
+
+  .event-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .event-type {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+  .lbl-birthday    { color: var(--cake); }
+  .lbl-anniversary { color: var(--heart); }
+  .lbl-child       { color: var(--child); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>🎊 Calendario de Celebraciones</h1>
+    <p>Cumpleaños · Aniversarios · Hijos</p>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><span>🎂</span> Cumpleaños</div>
+    <div class="legend-item"><span>💝</span> Aniversario de Bodas</div>
+    <div class="legend-item"><span>🧸</span> Cumpleaños de Hijo/a</div>
+  </div>
+
+  <div class="months-grid">
+
+    <!-- ENERO -->
+    <div class="month-card">
+      <div class="month-header hdr-ene">
+        <span class="month-name">Enero</span>
+        <span class="month-count">3 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-anniversary">18</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">Sandra González y Willian Molinari</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">18</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Zaira</div>
+            <div class="event-type lbl-child">Cumpleaños · Hija de Sofía y Fernando</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">31</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Sophia</div>
+            <div class="event-type lbl-child">Cumpleaños · Hija de Daysi y Elvio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEBRERO -->
+    <div class="month-card">
+      <div class="month-header hdr-feb">
+        <span class="month-name">Febrero</span>
+        <span class="month-count">2 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-child">4</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Samu</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Daniela e Israel</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">25</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Gonza</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Sofía y Fernando</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARZO -->
+    <div class="month-card">
+      <div class="month-header hdr-mar">
+        <span class="month-name">Marzo</span>
+        <span class="month-count">3 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-anniversary">1</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">Daisy López y Luis Caballero</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">9</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Sebas</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Adri y Guido</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">19</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Rossana Mereles</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABRIL -->
+    <div class="month-card">
+      <div class="month-header hdr-abr">
+        <span class="month-name">Abril</span>
+        <span class="month-count">5 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-anniversary">6</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">Adriana Martínez y Guido Cabral</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-anniversary">14</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">María Alejandra Cáceres y Gerardo Delfino</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">21</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Diego Godoy</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">27</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">María Alejandra Cáceres Leoz</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">30</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Gerardo José Delfino Pfannl</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAYO -->
+    <div class="month-card">
+      <div class="month-header hdr-may">
+        <span class="month-name">Mayo</span>
+        <span class="month-count">3 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-anniversary">10</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">Rossana Mereles y Diego Godoy</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">18</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Mauri</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Ale y Gerar</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">25</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Daniela Mallada Martínez</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JUNIO -->
+    <div class="month-card">
+      <div class="month-header hdr-jun">
+        <span class="month-name">Junio</span>
+        <span class="month-count">1 evento</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-child">29</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Leandro</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Daniela e Israel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JULIO -->
+    <div class="month-card">
+      <div class="month-header hdr-jul">
+        <span class="month-name">Julio</span>
+        <span class="month-count">6 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-birthday">1</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Elvio Ricardo Sosa Villalba</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">12</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Sandra Maria González</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">12</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Hugo Fernando Cabral Velosoo</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">15</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Isabella</div>
+            <div class="event-type lbl-child">Cumpleaños · Hija de Sandra y William</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-anniversary">27</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">Sofía Hermosilla y Fernando Cabral</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-anniversary">27</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">Daysi Flores y Elvio Sosa</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGOSTO -->
+    <div class="month-card">
+      <div class="month-header hdr-ago">
+        <span class="month-name">Agosto</span>
+        <span class="month-count">4 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-birthday">2</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Daysi Celeste Flores Esquivel</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">3</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Guido Armando Cabral Pedrozo</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">18</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Willian José Molinari</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-anniversary">31</div>
+          <div class="event-icon">💝</div>
+          <div class="event-info">
+            <div class="event-name">Daniela Mallada e Israel Medina</div>
+            <div class="event-type lbl-anniversary">Aniversario de Bodas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEPTIEMBRE -->
+    <div class="month-card">
+      <div class="month-header hdr-sep">
+        <span class="month-name">Septiembre</span>
+        <span class="month-count">2 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-birthday">16</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Daisy López</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">19</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Adriana Carolina Martínez Cortti</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OCTUBRE -->
+    <div class="month-card">
+      <div class="month-header hdr-oct">
+        <span class="month-name">Octubre</span>
+        <span class="month-count">1 evento</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-birthday">3</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Sofía Hermosilla</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOVIEMBRE -->
+    <div class="month-card">
+      <div class="month-header hdr-nov">
+        <span class="month-name">Noviembre</span>
+        <span class="month-count">4 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-child">1</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Sol</div>
+            <div class="event-type lbl-child">Cumpleaños · Hija de Daysi y Elvio</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">4</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Luis Caballero</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">5</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Juan Pablo</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Ale y Gerar</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-birthday">27</div>
+          <div class="event-icon">🎂</div>
+          <div class="event-info">
+            <div class="event-name">Israel Nicolas Medina Mendoza</div>
+            <div class="event-type lbl-birthday">Cumpleaños</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DICIEMBRE -->
+    <div class="month-card">
+      <div class="month-header hdr-dic">
+        <span class="month-name">Diciembre</span>
+        <span class="month-count">4 eventos</span>
+      </div>
+      <div class="events-list">
+        <div class="event-row">
+          <div class="event-day day-child">3</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Zoe</div>
+            <div class="event-type lbl-child">Cumpleaños · Hija de Daysi y Elvio</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">21</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Isabella</div>
+            <div class="event-type lbl-child">Cumpleaños · Hija de Adri y Guido</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">27</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Martín</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Rossana y Diego</div>
+          </div>
+        </div>
+        <div class="event-row">
+          <div class="event-day day-child">30</div>
+          <div class="event-icon">🧸</div>
+          <div class="event-info">
+            <div class="event-name">Santiago</div>
+            <div class="event-type lbl-child">Cumpleaños · Hijo de Rossana y Diego</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
